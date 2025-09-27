@@ -1,11 +1,16 @@
 class Task < ApplicationRecord
-  enum status: { todo: 0, doing: 1, done: 2 }
+  enum status: { todo: 0, in_progress: 1, done: 2 }
+
   validates :title, presence: true
   validates :status, presence: true
   validates :deadline, presence: true
-  validate :deadline, :must_start_from_today
+  validate :deadline_cannot_be_in_the_past
 
-  def must_start_from_today
-    errors.add(:deadline, 'must start from today.') if deadline.present? && deadline < Date.current
+  private
+
+  def deadline_cannot_be_in_the_past
+    if deadline.present? && deadline.to_date < Date.current
+      errors.add(:deadline, "can't be in the past")
+    end
   end
 end
